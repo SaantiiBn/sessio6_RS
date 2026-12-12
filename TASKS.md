@@ -33,7 +33,7 @@
   - Rebutjar reserves amb data anterior a la data actual.
   - Validar el límit `max_hores_setmanals` per usuari sumant reserves `ACTIVA` de la mateixa setmana ISO.
   - Afegir tests `pytest` en `tests/test_regles.py`.
-- [ ] **T2.3 — Panell d'estadístiques / Dashboard (`services.py`, `app.py`, `templates/estadistiques.html`)** *(Ref: RF-10, US-07)*
+- [x] **T2.3 — Panell d'estadístiques / Dashboard (`services.py`, `app.py`, `templates/estadistiques.html`)** *(Ref: RF-10, US-07)*
   - Calcular total de reserves actives, hores reservades i % d'ocupació per aula (sobre 12 h/dia).
   - Mostrar gràfic de barres senzill en CSS/HTML/JS vanilla sense llibreries externes.
   - Afegir tests `pytest` en `tests/test_estadistiques.py`.

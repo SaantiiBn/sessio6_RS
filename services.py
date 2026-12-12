@@ -8,6 +8,7 @@ import db
 TIPUS_ESPAI_VALIDS = ("AULA", "LABORATORI", "SEMINARI")
 FORMAT_DATA = "%Y-%m-%d"
 FORMAT_HORA = "%H:%M"
+HORES_DIA_DISPONIBLES = 12
 
 
 class ValidationError(ValueError):
@@ -210,6 +211,57 @@ def cercar_espais_disponibles(data, hora_inici, hora_fi, capacitat_minima=1,
         te_pissarra=_a_boolea(te_pissarra),
         db_path=db_path,
     )
+
+
+def get_estadistiques(db_path=None):
+    """Calcula reserves actives, hores reservades i ocupació per espai.
+
+    L'ocupació es calcula sobre les hores disponibles de cada espai: 12 hores
+    per dia (franja 08:00–20:00) per cada dia amb reserves actives.
+    """
+    espais = db.get_espais(nomes_actius=True, db_path=db_path)
+    reserves = db.get_reserves_actives(db_path=db_path)
+
+    per_espai = {
+        espai["id"]: {
+            "espai_id": espai["id"],
+            "codi": espai["codi"],
+            "nom": espai["nom"],
+            "capacitat": espai["capacitat"],
+            "num_reserves": 0,
+            "hores": 0.0,
+            "dies": set(),
+            "percentatge": 0.0,
+        }
+        for espai in espais
+    }
+
+    for reserva in reserves:
+        info = per_espai.get(reserva["espai_id"])
+        if info is None:
+            continue
+        info["num_reserves"] += 1
+        info["hores"] += _hores_entre(
+            reserva["hora_inici"], reserva["hora_fi"]
+        )
+        info["dies"].add(reserva["data"])
+
+    for info in per_espai.values():
+        dies = len(info["dies"])
+        info["dies"] = dies
+        disponibles = dies * HORES_DIA_DISPONIBLES
+        info["hores"] = round(info["hores"], 2)
+        info["percentatge"] = (
+            round(info["hores"] / disponibles * 100, 1) if disponibles else 0.0
+        )
+
+    total_hores = round(sum(info["hores"] for info in per_espai.values()), 2)
+
+    return {
+        "total_reserves_actives": len(reserves),
+        "total_hores": total_hores,
+        "espais": list(per_espai.values()),
+    }
 
 
 def cancel_reserva(reserva_id, db_path=None):

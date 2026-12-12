@@ -22,7 +22,10 @@ def create_app(db_path=None):
 
     @app.route("/estadistiques", methods=["GET"])
     def estadistiques():
-        return render_template("estadistiques.html")
+        return render_template(
+            "estadistiques.html",
+            stats=services.get_estadistiques(db_path=app.config["DB_PATH"]),
+        )
 
     @app.route("/espais", methods=["GET", "POST"])
     def espais():

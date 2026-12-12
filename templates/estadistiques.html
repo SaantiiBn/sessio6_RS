@@ -4,7 +4,56 @@
 
 {% block content %}
 <section class="card">
-    <h2>Estadístiques d'ocupació</h2>
-    <p class="text-suau">Aquest panell estarà disponible properament.</p>
+    <h2>Resum d'ocupació</h2>
+    <div class="stats-grid">
+        <div class="stat">
+            <span class="stat__value">{{ stats.total_reserves_actives }}</span>
+            <span class="stat__label">Reserves actives</span>
+        </div>
+        <div class="stat">
+            <span class="stat__value">{{ stats.total_hores }} h</span>
+            <span class="stat__label">Hores reservades</span>
+        </div>
+    </div>
+    <p class="text-suau">L'ocupació es calcula sobre 12 hores disponibles per dia (08:00–20:00).</p>
+</section>
+
+<section class="card">
+    <h2>Ocupació per espai</h2>
+    {% if stats.espais %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Espai</th>
+                        <th>Reserves</th>
+                        <th>Hores</th>
+                        <th>Dies</th>
+                        <th>Ocupació</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for espai in stats.espais %}
+                        <tr>
+                            <td>{{ espai.nom }} <span class="text-suau">({{ espai.codi }})</span></td>
+                            <td>{{ espai.num_reserves }}</td>
+                            <td>{{ espai.hores }} h</td>
+                            <td>{{ espai.dies }}</td>
+                            <td>
+                                <div class="bar" role="img"
+                                     aria-label="{{ espai.percentatge }}% d'ocupació">
+                                    <div class="bar__fill"
+                                         style="width: {{ [espai.percentatge, 100]|min }}%;"></div>
+                                </div>
+                                <span class="text-suau">{{ espai.percentatge }}%</span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-suau">No hi ha espais actius per mostrar.</p>
+    {% endif %}
 </section>
 {% endblock %}
