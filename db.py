@@ -241,6 +241,44 @@ def get_reserves_actives(db_path=None):
         conn.close()
 
 
+def get_espais_disponibles(data, hora_inici, hora_fi, capacitat_minima=1,
+                           te_projector=False, te_ordinadors=False,
+                           te_pissarra=False, db_path=None):
+    """Retorna els espais actius lliures en la franja indicada i que
+    compleixen els filtres de capacitat i equipament."""
+    conn = get_connection(db_path)
+    try:
+        files = conn.execute(
+            "SELECT e.* FROM espais e "
+            "WHERE e.actiu = 1 "
+            "AND e.capacitat >= ? "
+            "AND (? = 0 OR e.te_projector = 1) "
+            "AND (? = 0 OR e.te_ordinadors = 1) "
+            "AND (? = 0 OR e.te_pissarra = 1) "
+            "AND NOT EXISTS ("
+            "    SELECT 1 FROM reserves r "
+            "    WHERE r.espai_id = e.id "
+            "      AND r.data = ? "
+            "      AND r.estat = 'ACTIVA' "
+            "      AND r.hora_inici < ? "
+            "      AND r.hora_fi > ?"
+            ") "
+            "ORDER BY e.codi",
+            (
+                capacitat_minima,
+                te_projector,
+                te_ordinadors,
+                te_pissarra,
+                data,
+                hora_fi,
+                hora_inici,
+            ),
+        )
+        return [dict(fila) for fila in files]
+    finally:
+        conn.close()
+
+
 def cancel_reserva(reserva_id, db_path=None):
     """Marca una reserva ACTIVA com a CANCEL·LADA i retorna files afectades."""
     conn = get_connection(db_path)

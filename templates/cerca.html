@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Cercador d'espais — UniSpace{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Cercador d'espais disponibles</h2>
+
+    {% if error %}
+        <p class="alert alert--error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form class="form" method="get" action="{{ url_for('cerca') }}">
+        <div class="field">
+            <label for="data">Data</label>
+            <input id="data" name="data" type="date" required value="{{ form.get('data', '') }}">
+        </div>
+        <div class="field">
+            <label for="hora_inici">Hora d'inici</label>
+            <input id="hora_inici" name="hora_inici" type="time" required value="{{ form.get('hora_inici', '') }}">
+        </div>
+        <div class="field">
+            <label for="hora_fi">Hora de fi</label>
+            <input id="hora_fi" name="hora_fi" type="time" required value="{{ form.get('hora_fi', '') }}">
+        </div>
+        <div class="field">
+            <label for="capacitat_minima">Capacitat mínima</label>
+            <input id="capacitat_minima" name="capacitat_minima" type="number" min="1" value="{{ form.get('capacitat_minima', '') }}">
+        </div>
+        <div class="field field--wide">
+            <label>Equipament requerit</label>
+            <div class="checkboxes">
+                <label><input type="checkbox" name="te_projector" value="1" {% if form.get('te_projector') %}checked{% endif %}> Projector</label>
+                <label><input type="checkbox" name="te_ordinadors" value="1" {% if form.get('te_ordinadors') %}checked{% endif %}> Ordinadors</label>
+                <label><input type="checkbox" name="te_pissarra" value="1" {% if form.get('te_pissarra') %}checked{% endif %}> Pissarra</label>
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit">Cercar espais</button>
+        </div>
+    </form>
+</section>
+
+{% if cercat %}
+<section class="card">
+    <h2>Resultats</h2>
+    {% if espais %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Codi</th>
+                        <th>Nom</th>
+                        <th>Tipus</th>
+                        <th>Capacitat</th>
+                        <th>Equipament</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for espai in espais %}
+                        <tr>
+                            <td>{{ espai.codi }}</td>
+                            <td>{{ espai.nom }}</td>
+                            <td><span class="tag">{{ espai.tipus }}</span></td>
+                            <td>{{ espai.capacitat }}</td>
+                            <td>
+                                {% if espai.te_projector %}<span class="tag">Projector</span>{% endif %}
+                                {% if espai.te_ordinadors %}<span class="tag">Ordinadors</span>{% endif %}
+                                {% if espai.te_pissarra %}<span class="tag">Pissarra</span>{% endif %}
+                                {% if not espai.te_projector and not espai.te_ordinadors and not espai.te_pissarra %}
+                                    <span class="text-suau">Sense equipament</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-suau">No s'ha trobat cap espai lliure amb aquests criteris.</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -57,6 +57,54 @@ def create_app(db_path=None):
             form={},
         )
 
+    @app.route("/cerca", methods=["GET"])
+    def cerca():
+        claus = (
+            "data",
+            "hora_inici",
+            "hora_fi",
+            "capacitat_minima",
+            "te_projector",
+            "te_ordinadors",
+            "te_pissarra",
+        )
+        hi_ha_filtres = any(request.args.get(clau) for clau in claus)
+        if not hi_ha_filtres:
+            return render_template(
+                "cerca.html", espais=None, form={}, error=None, cercat=False
+            )
+
+        try:
+            resultats = services.cercar_espais_disponibles(
+                data=request.args.get("data"),
+                hora_inici=request.args.get("hora_inici"),
+                hora_fi=request.args.get("hora_fi"),
+                capacitat_minima=request.args.get("capacitat_minima") or 1,
+                te_projector=request.args.get("te_projector"),
+                te_ordinadors=request.args.get("te_ordinadors"),
+                te_pissarra=request.args.get("te_pissarra"),
+                db_path=app.config["DB_PATH"],
+            )
+        except services.ValidationError as error:
+            return (
+                render_template(
+                    "cerca.html",
+                    espais=None,
+                    form=request.args,
+                    error=str(error),
+                    cercat=True,
+                ),
+                400,
+            )
+
+        return render_template(
+            "cerca.html",
+            espais=resultats,
+            form=request.args,
+            error=None,
+            cercat=True,
+        )
+
     def _form_reserva(dades=None, error=None):
         return render_template(
             "nova_reserva.html",

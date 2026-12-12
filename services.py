@@ -138,6 +138,37 @@ def list_reserves_actives(db_path=None):
     return db.get_reserves_actives(db_path=db_path)
 
 
+def cercar_espais_disponibles(data, hora_inici, hora_fi, capacitat_minima=1,
+                              te_projector=False, te_ordinadors=False,
+                              te_pissarra=False, db_path=None):
+    """Cerca espais lliures filtrant per data, franja, capacitat i equipament."""
+    data = _validar_data(data)
+    hora_inici = _validar_hora(hora_inici, "hora_inici")
+    hora_fi = _validar_hora(hora_fi, "hora_fi")
+
+    if hora_inici >= hora_fi:
+        raise ValidationError(
+            "L'hora d'inici ha de ser anterior a l'hora de fi."
+        )
+
+    capacitat_minima = _a_enter(capacitat_minima, "capacitat_minima")
+    if capacitat_minima <= 0:
+        raise ValidationError(
+            "La capacitat mínima ha de ser més gran que 0."
+        )
+
+    return db.get_espais_disponibles(
+        data,
+        hora_inici,
+        hora_fi,
+        capacitat_minima=capacitat_minima,
+        te_projector=_a_boolea(te_projector),
+        te_ordinadors=_a_boolea(te_ordinadors),
+        te_pissarra=_a_boolea(te_pissarra),
+        db_path=db_path,
+    )
+
+
 def cancel_reserva(reserva_id, db_path=None):
     """Cancela una reserva ACTIVA i allibera la seva franja horària."""
     reserva_id = _a_enter(reserva_id, "reserva_id")

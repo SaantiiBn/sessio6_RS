@@ -18,6 +18,8 @@
                    href="{{ url_for('reserves') }}">Reserves</a>
                 <a class="nav__link {% if actiu == 'nova_reserva' %}nav__link--active{% endif %}"
                    href="{{ url_for('nova_reserva') }}">Noves Reserves</a>
+                <a class="nav__link {% if actiu == 'cerca' %}nav__link--active{% endif %}"
+                   href="{{ url_for('cerca') }}">Cercador</a>
                 <a class="nav__link {% if actiu == 'estadistiques' %}nav__link--active{% endif %}"
                    href="{{ url_for('estadistiques') }}">Estadístiques</a>
             </nav>
