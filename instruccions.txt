@@ -1,0 +1,38 @@
+UniSpace — Instruccions d'execució
+===================================
+
+Requisits
+---------
+- Python 3.11 o superior
+- pip
+
+1. Instal·lar les dependències
+------------------------------
+    pip install -r requirements.txt
+
+2. (Opcional) Carregar dades d'exemple
+--------------------------------------
+L'aplicació crea l'esquema de la base de dades automàticament en arrencar.
+Per carregar usuaris i espais d'exemple (Aula Q1/1003, Lab Informàtica 2 i
+Sala Seminaris B) es pot executar:
+
+    python -c "import db; db.seed_db()"
+
+3. Executar l'aplicació
+-----------------------
+    python app.py
+
+4. Obrir al navegador
+---------------------
+    http://127.0.0.1:5000
+
+Pàgines disponibles:
+- /espais          Catàleg d'espais (alta i llistat)
+- /reserves        Reserves actives i cancel·lació
+- /reserves/nova   Formulari de nova reserva
+- /cerca           Cercador d'espais disponibles
+- /estadistiques   Panell d'estadístiques d'ocupació
+
+5. Executar els tests
+---------------------
+    pytest -v

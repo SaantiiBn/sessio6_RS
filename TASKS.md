@@ -37,6 +37,6 @@
   - Calcular total de reserves actives, hores reservades i % d'ocupació per aula (sobre 12 h/dia).
   - Mostrar gràfic de barres senzill en CSS/HTML/JS vanilla sense llibreries externes.
   - Afegir tests `pytest` en `tests/test_estadistiques.py`.
-- [ ] **T2.4 — Revisió final i documentació d'entrega (`instruccions.txt`, `repositori.txt`)**
+- [x] **T2.4 — Revisió final i documentació d'entrega (`instruccions.txt`, `repositori.txt`)**
   - Executar `pytest -v` amb tots els tests en verd.
   - Crear `instruccions.txt` (com llançar l'app i URL) i `repositori.txt` (URL de Git).
