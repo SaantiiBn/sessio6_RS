@@ -7,7 +7,7 @@
   - Crear esquema amb taules `usuaris`, `espais` i `reserves` (`PRAGMA foreign_keys = ON`).
   - Afegir funció `seed_db()` amb usuaris i espais d'exemple (Aula Q1/1003, Lab Informàtica 2, Sala Seminaris B).
   - Test `pytest` que verifiqui la creació de taules i restriccions `UNIQUE` / `FOREIGN KEY`.
-- [ ] **T1.2 — Gestió del catàleg d'espais (`services.py`, `app.py`, `templates/espais.html`)** *(Ref: RF-01, RF-02, US-01)*
+- [x] **T1.2 — Gestió del catàleg d'espais (`services.py`, `app.py`, `templates/espais.html`)** *(Ref: RF-01, RF-02, US-01)*
   - Implementar alta i llistat d'espais validant codi únic i capacitat > 0.
   - Afegir tests unitaris i de rutes Flask en `tests/test_espais.py`.
 - [ ] **T1.3 — Creació de reserves amb detecció de solapaments (`services.py`, `app.py`)** *(Ref: RF-03, RF-04, US-02, US-03)*

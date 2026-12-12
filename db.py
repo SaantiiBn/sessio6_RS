@@ -98,3 +98,46 @@ def seed_db(db_path=None):
         conn.commit()
     finally:
         conn.close()
+
+
+def create_espai(codi, nom, tipus, capacitat, te_projector, te_ordinadors,
+                 te_pissarra, actiu=1, db_path=None):
+    """Insereix un espai i retorna el seu identificador."""
+    conn = get_connection(db_path)
+    try:
+        cursor = conn.execute(
+            "INSERT INTO espais "
+            "(codi, nom, tipus, capacitat, te_projector, te_ordinadors, "
+            "te_pissarra, actiu) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (codi, nom, tipus, capacitat, te_projector, te_ordinadors,
+             te_pissarra, actiu),
+        )
+        conn.commit()
+        return cursor.lastrowid
+    finally:
+        conn.close()
+
+
+def get_espais(db_path=None, nomes_actius=False):
+    """Retorna el catàleg d'espais ordenat pel codi."""
+    conn = get_connection(db_path)
+    try:
+        consulta = "SELECT * FROM espais"
+        if nomes_actius:
+            consulta += " WHERE actiu = 1"
+        consulta += " ORDER BY codi"
+        return [dict(fila) for fila in conn.execute(consulta)]
+    finally:
+        conn.close()
+
+
+def get_espai_by_codi(codi, db_path=None):
+    """Retorna un espai pel seu codi o ``None`` si no existeix."""
+    conn = get_connection(db_path)
+    try:
+        fila = conn.execute(
+            "SELECT * FROM espais WHERE codi = ?", (codi,)
+        ).fetchone()
+        return dict(fila) if fila else None
+    finally:
+        conn.close()
