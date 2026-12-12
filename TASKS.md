@@ -3,7 +3,7 @@
 ## Increment 1: Producte Mínim Viable (MVP)
 
 ### Tasques d'Execució:
-- [ ] **T1.1 — Inicialització de la BD SQLite (`db.py`)** *(Ref: Model de dades)*
+- [x] **T1.1 — Inicialització de la BD SQLite (`db.py`)** *(Ref: Model de dades)*
   - Crear esquema amb taules `usuaris`, `espais` i `reserves` (`PRAGMA foreign_keys = ON`).
   - Afegir funció `seed_db()` amb usuaris i espais d'exemple (Aula Q1/1003, Lab Informàtica 2, Sala Seminaris B).
   - Test `pytest` que verifiqui la creació de taules i restriccions `UNIQUE` / `FOREIGN KEY`.

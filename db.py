@@ -1,0 +1,100 @@
+"""Accés a dades SQLite per a UniSpace.
+
+Conté la connexió, la inicialització de l'esquema i les dades d'exemple.
+"""
+
+import os
+import sqlite3
+
+DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "unispaces.db")
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS usuaris (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    rol TEXT NOT NULL DEFAULT 'ESTUDIANT',
+    max_hores_setmanals INTEGER NOT NULL DEFAULT 10
+);
+
+CREATE TABLE IF NOT EXISTS espais (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    codi TEXT NOT NULL UNIQUE,
+    nom TEXT NOT NULL,
+    tipus TEXT NOT NULL CHECK (tipus IN ('AULA', 'LABORATORI', 'SEMINARI')),
+    capacitat INTEGER NOT NULL CHECK (capacitat > 0),
+    te_projector INTEGER NOT NULL DEFAULT 0,
+    te_ordinadors INTEGER NOT NULL DEFAULT 0,
+    te_pissarra INTEGER NOT NULL DEFAULT 0,
+    actiu INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS reserves (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    espai_id INTEGER NOT NULL,
+    usuari_id INTEGER NOT NULL,
+    data TEXT NOT NULL,
+    hora_inici TEXT NOT NULL,
+    hora_fi TEXT NOT NULL,
+    motiu TEXT,
+    estat TEXT NOT NULL DEFAULT 'ACTIVA' CHECK (estat IN ('ACTIVA', 'CANCEL·LADA')),
+    creada_el TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (espai_id) REFERENCES espais (id),
+    FOREIGN KEY (usuari_id) REFERENCES usuaris (id)
+);
+"""
+
+USUARIS_SEED = [
+    ("Marc Soler", "marc.soler@university.edu", "DOCENT", 12),
+    ("Anna Puig", "anna.puig@university.edu", "ESTUDIANT", 6),
+    ("Admin Espais", "admin.espais@university.edu", "ADMIN", 40),
+]
+
+ESPAIS_SEED = [
+    ("Q1/1003", "Aula Q1/1003", "AULA", 40, 1, 0, 1),
+    ("LAB2", "Lab Informàtica 2", "LABORATORI", 30, 1, 1, 0),
+    ("SEMB", "Sala Seminaris B", "SEMINARI", 15, 0, 0, 1),
+]
+
+
+def get_connection(db_path=None):
+    """Retorna una connexió SQLite amb claus foranes activades."""
+    path = db_path or os.environ.get("UNISPACE_DB", DEFAULT_DB_PATH)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    return conn
+
+
+def init_db(db_path=None):
+    """Crea l'esquema de la base de dades si no existeix."""
+    conn = get_connection(db_path)
+    try:
+        conn.executescript(SCHEMA)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def seed_db(db_path=None):
+    """Insereix usuaris i espais d'exemple si la base de dades és buida."""
+    init_db(db_path)
+    conn = get_connection(db_path)
+    try:
+        ja_te_dades = conn.execute("SELECT COUNT(*) FROM usuaris").fetchone()[0]
+        if ja_te_dades:
+            return
+
+        conn.executemany(
+            "INSERT INTO usuaris (nom, email, rol, max_hores_setmanals) VALUES (?, ?, ?, ?)",
+            USUARIS_SEED,
+        )
+        conn.executemany(
+            "INSERT INTO espais "
+            "(codi, nom, tipus, capacitat, te_projector, te_ordinadors, te_pissarra) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            ESPAIS_SEED,
+        )
+        conn.commit()
+    finally:
+        conn.close()
