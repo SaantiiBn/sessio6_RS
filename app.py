@@ -55,7 +55,7 @@ def create_app(db_path=None):
 
     def _form_reserva(dades=None, error=None):
         return render_template(
-            "reserves.html",
+            "nova_reserva.html",
             espais=services.list_espais(
                 db_path=app.config["DB_PATH"], nomes_actius=True
             ),
@@ -68,8 +68,16 @@ def create_app(db_path=None):
     def nova_reserva():
         return _form_reserva()
 
-    @app.route("/reserves", methods=["POST"])
-    def crear_reserva():
+    @app.route("/reserves", methods=["GET", "POST"])
+    def reserves():
+        if request.method == "GET":
+            return render_template(
+                "reserves.html",
+                reserves=services.list_reserves_actives(
+                    db_path=app.config["DB_PATH"]
+                ),
+            )
+
         dades = {
             "espai_id": request.form.get("espai_id"),
             "usuari_id": request.form.get("usuari_id"),
@@ -95,6 +103,18 @@ def create_app(db_path=None):
 
         flash("Reserva creada correctament.", "success")
         return redirect(url_for("nova_reserva"))
+
+    @app.route("/reserves/<int:reserva_id>/cancelar", methods=["POST"])
+    def cancel_reserva(reserva_id):
+        try:
+            services.cancel_reserva(
+                reserva_id, db_path=app.config["DB_PATH"]
+            )
+        except services.ValidationError as error:
+            flash(str(error), "error")
+        else:
+            flash("Reserva cancel·lada correctament.", "success")
+        return redirect(url_for("reserves"))
 
     return app
 

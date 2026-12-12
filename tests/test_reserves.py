@@ -216,3 +216,103 @@ def test_ruta_crear_reserva_invalida_retorna_400(client, app):
 
     assert resposta.status_code == 400
     assert b"anterior" in resposta.data
+
+
+def test_llistat_reserves_actives_ordenat(db_path):
+    services.create_reserva(**_reserva_valida(db_path))
+    services.create_reserva(
+        **_reserva_valida(db_path, data="2027-01-14", motiu="Dia abans")
+    )
+    services.create_reserva(
+        **_reserva_valida(
+            db_path, hora_inici="08:00", hora_fi="09:00", motiu="Matí"
+        )
+    )
+
+    reserves = services.list_reserves_actives(db_path=db_path)
+
+    claus = [(r["data"], r["hora_inici"]) for r in reserves]
+    assert claus == [
+        ("2027-01-14", "09:00"),
+        ("2027-01-15", "08:00"),
+        ("2027-01-15", "09:00"),
+    ]
+    assert reserves[0]["espai_nom"] == "Aula Q1/1003"
+    assert reserves[0]["usuari_nom"] == "Marc Soler"
+    assert reserves[0]["motiu"] == "Dia abans"
+
+
+def test_cancel_reserva_canvia_estat(db_path):
+    reserva_id = services.create_reserva(**_reserva_valida(db_path))
+
+    services.cancel_reserva(reserva_id, db_path=db_path)
+
+    assert db.get_reserva(reserva_id, db_path=db_path)["estat"] == "CANCEL·LADA"
+    assert services.list_reserves_actives(db_path=db_path) == []
+
+
+def test_cancel_reserva_allibera_franja(db_path):
+    reserva_id = services.create_reserva(**_reserva_valida(db_path))
+    services.cancel_reserva(reserva_id, db_path=db_path)
+
+    nova_id = services.create_reserva(**_reserva_valida(db_path))
+
+    assert nova_id is not None
+    assert len(services.list_reserves_actives(db_path=db_path)) == 1
+
+
+def test_cancel_reserva_inexistent(db_path):
+    with pytest.raises(services.ValidationError):
+        services.cancel_reserva(999, db_path=db_path)
+
+
+def test_cancel_reserva_ja_cancel_lada(db_path):
+    reserva_id = services.create_reserva(**_reserva_valida(db_path))
+    services.cancel_reserva(reserva_id, db_path=db_path)
+
+    with pytest.raises(services.ValidationError):
+        services.cancel_reserva(reserva_id, db_path=db_path)
+
+
+def test_ruta_llistat_reserves(client, app):
+    db.seed_db(app.config["DB_PATH"])
+    espai_id, usuari_id = _ids(app.config["DB_PATH"])
+    db.create_reserva(
+        espai_id,
+        usuari_id,
+        "2027-01-15",
+        "09:00",
+        "11:00",
+        motiu="Classe TQS",
+        db_path=app.config["DB_PATH"],
+    )
+
+    resposta = client.get("/reserves")
+
+    assert resposta.status_code == 200
+    assert b"Classe TQS" in resposta.data
+    assert b"Marc Soler" in resposta.data
+
+
+def test_ruta_cancel_reserva(client, app):
+    db.seed_db(app.config["DB_PATH"])
+    espai_id, usuari_id = _ids(app.config["DB_PATH"])
+    reserva_id = db.create_reserva(
+        espai_id,
+        usuari_id,
+        "2027-01-15",
+        "09:00",
+        "11:00",
+        motiu="Classe TQS",
+        db_path=app.config["DB_PATH"],
+    )
+
+    resposta = client.post(
+        f"/reserves/{reserva_id}/cancelar", follow_redirects=True
+    )
+
+    assert resposta.status_code == 200
+    assert "Reserva cancel".encode() in resposta.data
+    assert db.get_reserva(
+        reserva_id, db_path=app.config["DB_PATH"]
+    )["estat"] == "CANCEL·LADA"

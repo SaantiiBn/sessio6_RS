@@ -14,7 +14,7 @@
   - Validar que `hora_inici < hora_fi` i comprovar solapaments contra reserves `ACTIVA` del mateix espai i data.
   - Retornar error HTTP 409 si hi ha conflicte.
   - Afegir tests `pytest` en `tests/test_reserves.py` (reserva vàlida, solapament parcial, solapament exacte, franges contígües vàlides).
-- [ ] **T1.4 — Llistat de reserves actives i cancel·lació (`services.py`, `app.py`, `templates/reserves.html`)** *(Ref: RF-05, RF-06, US-04)*
+- [x] **T1.4 — Llistat de reserves actives i cancel·lació (`services.py`, `app.py`, `templates/reserves.html`)** *(Ref: RF-05, RF-06, US-04)*
   - Mostrar llistat de reserves actives ordenades per data/hora.
   - Implementar acció de cancel·lació (canvi d'estat a `CANCEL·LADA`) que alliberi la franja.
   - Afegir tests de cancel·lació i reutilització de la franja en `tests/test_reserves.py`.

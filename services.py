@@ -131,3 +131,22 @@ def create_reserva(espai_id, usuari_id, data, hora_inici, hora_fi,
         motiu=motiu,
         db_path=db_path,
     )
+
+
+def list_reserves_actives(db_path=None):
+    """Retorna les reserves ACTIVES ordenades per data i hora d'inici."""
+    return db.get_reserves_actives(db_path=db_path)
+
+
+def cancel_reserva(reserva_id, db_path=None):
+    """Cancela una reserva ACTIVA i allibera la seva franja horària."""
+    reserva_id = _a_enter(reserva_id, "reserva_id")
+    reserva = db.get_reserva(reserva_id, db_path=db_path)
+
+    if reserva is None:
+        raise ValidationError("La reserva indicada no existeix.")
+    if reserva["estat"] != "ACTIVA":
+        raise ValidationError("Només es poden cancel·lar reserves actives.")
+
+    db.cancel_reserva(reserva_id, db_path=db_path)
+    return True

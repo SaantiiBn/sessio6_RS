@@ -209,3 +209,48 @@ def get_reserves_solapades(espai_id, data, hora_inici, hora_fi, db_path=None):
         return [dict(fila) for fila in files]
     finally:
         conn.close()
+
+
+def get_reserva(reserva_id, db_path=None):
+    """Retorna una reserva pel seu identificador o ``None``."""
+    conn = get_connection(db_path)
+    try:
+        fila = conn.execute(
+            "SELECT * FROM reserves WHERE id = ?", (reserva_id,)
+        ).fetchone()
+        return dict(fila) if fila else None
+    finally:
+        conn.close()
+
+
+def get_reserves_actives(db_path=None):
+    """Retorna les reserves ACTIVES ordenades per data i hora d'inici."""
+    conn = get_connection(db_path)
+    try:
+        files = conn.execute(
+            "SELECT r.*, e.nom AS espai_nom, e.codi AS espai_codi, "
+            "u.nom AS usuari_nom "
+            "FROM reserves r "
+            "JOIN espais e ON e.id = r.espai_id "
+            "JOIN usuaris u ON u.id = r.usuari_id "
+            "WHERE r.estat = 'ACTIVA' "
+            "ORDER BY r.data, r.hora_inici, r.id"
+        )
+        return [dict(fila) for fila in files]
+    finally:
+        conn.close()
+
+
+def cancel_reserva(reserva_id, db_path=None):
+    """Marca una reserva ACTIVA com a CANCEL·LADA i retorna files afectades."""
+    conn = get_connection(db_path)
+    try:
+        cursor = conn.execute(
+            "UPDATE reserves SET estat = 'CANCEL·LADA' "
+            "WHERE id = ? AND estat = 'ACTIVA'",
+            (reserva_id,),
+        )
+        conn.commit()
+        return cursor.rowcount
+    finally:
+        conn.close()
