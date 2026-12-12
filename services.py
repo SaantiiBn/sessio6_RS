@@ -1,7 +1,7 @@
 """Lògica de negoci de UniSpace."""
 
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import db
 
@@ -94,25 +94,68 @@ def _validar_hora(valor, camp):
     return valor
 
 
+def _hores_entre(hora_inici, hora_fi):
+    inici = datetime.strptime(hora_inici, FORMAT_HORA)
+    fi = datetime.strptime(hora_fi, FORMAT_HORA)
+    return (fi - inici).total_seconds() / 3600
+
+
+def _validar_antelacio(data, avui):
+    data_obj = datetime.strptime(data, FORMAT_DATA).date()
+    if data_obj < avui:
+        raise ValidationError(
+            "No es permeten reserves amb data anterior a la data actual."
+        )
+    return data_obj
+
+
+def _validar_limit_setmanal(usuari, data_obj, hora_inici, hora_fi, db_path):
+    setmana_inici = data_obj - timedelta(days=data_obj.weekday())
+    setmana_fi = setmana_inici + timedelta(days=6)
+    reserves_setmana = db.get_reserves_actives_usuari_setmana(
+        usuari["id"],
+        setmana_inici.isoformat(),
+        setmana_fi.isoformat(),
+        db_path=db_path,
+    )
+    hores_reservades = sum(
+        _hores_entre(reserva["hora_inici"], reserva["hora_fi"])
+        for reserva in reserves_setmana
+    )
+    hores_noves = _hores_entre(hora_inici, hora_fi)
+
+    if hores_reservades + hores_noves > usuari["max_hores_setmanals"]:
+        raise ValidationError(
+            "La reserva supera el límit de "
+            f"{usuari['max_hores_setmanals']} hores setmanals de l'usuari."
+        )
+
+
 def create_reserva(espai_id, usuari_id, data, hora_inici, hora_fi,
-                   motiu="", db_path=None):
-    """Valida i crea una reserva evitant solapaments horaris."""
+                   motiu="", db_path=None, avui=None):
+    """Valida i crea una reserva aplicant les regles de negoci."""
     espai_id = _a_enter(espai_id, "espai_id")
     usuari_id = _a_enter(usuari_id, "usuari_id")
     data = _validar_data(data)
     hora_inici = _validar_hora(hora_inici, "hora_inici")
     hora_fi = _validar_hora(hora_fi, "hora_fi")
     motiu = (motiu or "").strip()
+    avui = avui or date.today()
 
     if hora_inici >= hora_fi:
         raise ValidationError(
             "L'hora d'inici ha de ser anterior a l'hora de fi."
         )
 
+    data_obj = _validar_antelacio(data, avui)
+
     if db.get_espai(espai_id, db_path=db_path) is None:
         raise ValidationError("L'espai indicat no existeix.")
-    if db.get_usuari(usuari_id, db_path=db_path) is None:
+    usuari = db.get_usuari(usuari_id, db_path=db_path)
+    if usuari is None:
         raise ValidationError("L'usuari indicat no existeix.")
+
+    _validar_limit_setmanal(usuari, data_obj, hora_inici, hora_fi, db_path)
 
     if db.get_reserves_solapades(
         espai_id, data, hora_inici, hora_fi, db_path=db_path

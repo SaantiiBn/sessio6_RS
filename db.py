@@ -223,6 +223,23 @@ def get_reserva(reserva_id, db_path=None):
         conn.close()
 
 
+def get_reserves_actives_usuari_setmana(usuari_id, data_inici, data_fi,
+                                        db_path=None):
+    """Retorna les reserves ACTIVES d'un usuari entre dues dates (incloses)."""
+    conn = get_connection(db_path)
+    try:
+        files = conn.execute(
+            "SELECT * FROM reserves "
+            "WHERE usuari_id = ? AND estat = 'ACTIVA' "
+            "AND data BETWEEN ? AND ? "
+            "ORDER BY data, hora_inici",
+            (usuari_id, data_inici, data_fi),
+        )
+        return [dict(fila) for fila in files]
+    finally:
+        conn.close()
+
+
 def get_reserves_actives(db_path=None):
     """Retorna les reserves ACTIVES ordenades per data i hora d'inici."""
     conn = get_connection(db_path)

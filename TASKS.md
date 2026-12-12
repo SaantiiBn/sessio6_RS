@@ -29,7 +29,7 @@
 - [x] **T2.1 — Cercador d'espais disponibles (`services.py`, `app.py`, `templates/cerca.html`)** *(Ref: RF-07, US-05)*
   - Implementar consulta SQL filtrant per data, franja horària, capacitat mínima i equipament (`projector`, `ordinadors`, `pissarra`).
   - Afegir tests `pytest` en `tests/test_cerca.py`.
-- [ ] **T2.2 — Regles de negoci avançades (`services.py`)** *(Ref: RF-08, RF-09, US-06)*
+- [x] **T2.2 — Regles de negoci avançades (`services.py`)** *(Ref: RF-08, RF-09, US-06)*
   - Rebutjar reserves amb data anterior a la data actual.
   - Validar el límit `max_hores_setmanals` per usuari sumant reserves `ACTIVA` de la mateixa setmana ISO.
   - Afegir tests `pytest` en `tests/test_regles.py`.
