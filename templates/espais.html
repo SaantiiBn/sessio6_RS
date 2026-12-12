@@ -1,87 +1,86 @@
-<!DOCTYPE html>
-<html lang="ca">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Espais — UniSpace</title>
-</head>
-<body>
-    <header>
-        <h1>UniSpace · Catàleg d'espais</h1>
-        <nav>
-            <a href="{{ url_for('espais') }}">Espais</a>
-        </nav>
-    </header>
+{% extends "base.html" %}
 
-    <main>
-        <section>
-            <h2>Nou espai</h2>
-            {% if error %}
-                <p role="alert" style="color: #b00020;">{{ error }}</p>
-            {% endif %}
-            <form method="post" action="{{ url_for('espais') }}">
-                <p>
-                    <label for="codi">Codi</label>
-                    <input id="codi" name="codi" type="text" required value="{{ form.get('codi', '') }}">
-                </p>
-                <p>
-                    <label for="nom">Nom</label>
-                    <input id="nom" name="nom" type="text" required value="{{ form.get('nom', '') }}">
-                </p>
-                <p>
-                    <label for="tipus">Tipus</label>
-                    <select id="tipus" name="tipus" required>
-                        <option value="AULA">AULA</option>
-                        <option value="LABORATORI">LABORATORI</option>
-                        <option value="SEMINARI">SEMINARI</option>
-                    </select>
-                </p>
-                <p>
-                    <label for="capacitat">Capacitat</label>
-                    <input id="capacitat" name="capacitat" type="number" min="1" required value="{{ form.get('capacitat', '') }}">
-                </p>
-                <p>
-                    <label><input type="checkbox" name="te_projector" value="1"> Projector</label>
-                    <label><input type="checkbox" name="te_ordinadors" value="1"> Ordinadors</label>
-                    <label><input type="checkbox" name="te_pissarra" value="1"> Pissarra</label>
-                </p>
-                <button type="submit">Afegir espai</button>
-            </form>
-        </section>
+{% block title %}Espais — UniSpace{% endblock %}
 
-        <section>
-            <h2>Espais registrats</h2>
-            {% if espais %}
-                <table>
-                    <thead>
+{% block content %}
+<section class="card">
+    <h2>Nou espai</h2>
+
+    {% if error %}
+        <p class="alert alert--error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form class="form" method="post" action="{{ url_for('espais') }}">
+        <div class="field">
+            <label for="codi">Codi</label>
+            <input id="codi" name="codi" type="text" required value="{{ form.get('codi', '') }}">
+        </div>
+        <div class="field">
+            <label for="nom">Nom</label>
+            <input id="nom" name="nom" type="text" required value="{{ form.get('nom', '') }}">
+        </div>
+        <div class="field">
+            <label for="tipus">Tipus</label>
+            <select id="tipus" name="tipus" required>
+                <option value="AULA" {% if form.get('tipus') == 'AULA' %}selected{% endif %}>AULA</option>
+                <option value="LABORATORI" {% if form.get('tipus') == 'LABORATORI' %}selected{% endif %}>LABORATORI</option>
+                <option value="SEMINARI" {% if form.get('tipus') == 'SEMINARI' %}selected{% endif %}>SEMINARI</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="capacitat">Capacitat</label>
+            <input id="capacitat" name="capacitat" type="number" min="1" required value="{{ form.get('capacitat', '') }}">
+        </div>
+        <div class="field field--wide">
+            <label>Equipament</label>
+            <div class="checkboxes">
+                <label><input type="checkbox" name="te_projector" value="1"> Projector</label>
+                <label><input type="checkbox" name="te_ordinadors" value="1"> Ordinadors</label>
+                <label><input type="checkbox" name="te_pissarra" value="1"> Pissarra</label>
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit">Afegir espai</button>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Espais registrats</h2>
+    {% if espais %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Codi</th>
+                        <th>Nom</th>
+                        <th>Tipus</th>
+                        <th>Capacitat</th>
+                        <th>Equipament</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for espai in espais %}
                         <tr>
-                            <th>Codi</th>
-                            <th>Nom</th>
-                            <th>Tipus</th>
-                            <th>Capacitat</th>
-                            <th>Equipament</th>
+                            <td>{{ espai.codi }}</td>
+                            <td>{{ espai.nom }}</td>
+                            <td><span class="tag">{{ espai.tipus }}</span></td>
+                            <td>{{ espai.capacitat }}</td>
+                            <td>
+                                {% if espai.te_projector %}<span class="tag">Projector</span>{% endif %}
+                                {% if espai.te_ordinadors %}<span class="tag">Ordinadors</span>{% endif %}
+                                {% if espai.te_pissarra %}<span class="tag">Pissarra</span>{% endif %}
+                                {% if not espai.te_projector and not espai.te_ordinadors and not espai.te_pissarra %}
+                                    <span class="text-suau">Sense equipament</span>
+                                {% endif %}
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        {% for espai in espais %}
-                            <tr>
-                                <td>{{ espai.codi }}</td>
-                                <td>{{ espai.nom }}</td>
-                                <td>{{ espai.tipus }}</td>
-                                <td>{{ espai.capacitat }}</td>
-                                <td>
-                                    {% if espai.te_projector %}Projector{% endif %}
-                                    {% if espai.te_ordinadors %}Ordinadors{% endif %}
-                                    {% if espai.te_pissarra %}Pissarra{% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <p>Encara no hi ha espais registrats.</p>
-            {% endif %}
-        </section>
-    </main>
-</body>
-</html>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-suau">Encara no hi ha espais registrats.</p>
+    {% endif %}
+</section>
+{% endblock %}

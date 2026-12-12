@@ -1,63 +1,50 @@
-<!DOCTYPE html>
-<html lang="ca">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reserves actives — UniSpace</title>
-</head>
-<body>
-    <header>
-        <h1>UniSpace · Reserves actives</h1>
-        <nav>
-            <a href="{{ url_for('espais') }}">Espais</a>
-            <a href="{{ url_for('reserves') }}">Reserves</a>
-            <a href="{{ url_for('nova_reserva') }}">Noves Reserves</a>
-        </nav>
-    </header>
+{% extends "base.html" %}
 
-    <main>
-        <section>
-            <h2>Reserves actives</h2>
+{% block title %}Reserves actives — UniSpace{% endblock %}
 
-            {% with missatges = get_flashed_messages(with_categories=true) %}
-                {% for categoria, missatge in missatges %}
-                    <p role="status" style="color: {% if categoria == 'error' %}#b00020{% else %}#1b5e20{% endif %};">{{ missatge }}</p>
-                {% endfor %}
-            {% endwith %}
+{% block content %}
+<section class="card">
+    <h2>Reserves actives</h2>
 
-            {% if reserves %}
-                <table>
-                    <thead>
+    {% with missatges = get_flashed_messages(with_categories=true) %}
+        {% for categoria, missatge in missatges %}
+            <p class="alert {% if categoria == 'error' %}alert--error{% else %}alert--ok{% endif %}" role="status">{{ missatge }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% if reserves %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Franja</th>
+                        <th>Espai</th>
+                        <th>Usuari</th>
+                        <th>Motiu</th>
+                        <th>Acció</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reserva in reserves %}
                         <tr>
-                            <th>Data</th>
-                            <th>Franja</th>
-                            <th>Espai</th>
-                            <th>Usuari</th>
-                            <th>Motiu</th>
-                            <th>Acció</th>
+                            <td>{{ reserva.data }}</td>
+                            <td>{{ reserva.hora_inici }} – {{ reserva.hora_fi }}</td>
+                            <td>{{ reserva.espai_nom }} <span class="text-suau">({{ reserva.espai_codi }})</span></td>
+                            <td>{{ reserva.usuari_nom }}</td>
+                            <td>{{ reserva.motiu }}</td>
+                            <td>
+                                <form method="post" action="{{ url_for('cancel_reserva', reserva_id=reserva.id) }}">
+                                    <button class="btn--perill" type="submit">Cancel·lar</button>
+                                </form>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        {% for reserva in reserves %}
-                            <tr>
-                                <td>{{ reserva.data }}</td>
-                                <td>{{ reserva.hora_inici }} – {{ reserva.hora_fi }}</td>
-                                <td>{{ reserva.espai_nom }} ({{ reserva.espai_codi }})</td>
-                                <td>{{ reserva.usuari_nom }}</td>
-                                <td>{{ reserva.motiu }}</td>
-                                <td>
-                                    <form method="post" action="{{ url_for('cancel_reserva', reserva_id=reserva.id) }}">
-                                        <button type="submit">Cancel·lar</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <p>No hi ha reserves actives.</p>
-            {% endif %}
-        </section>
-    </main>
-</body>
-</html>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-suau">No hi ha reserves actives.</p>
+    {% endif %}
+</section>
+{% endblock %}

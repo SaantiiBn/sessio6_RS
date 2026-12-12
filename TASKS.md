@@ -18,7 +18,7 @@
   - Mostrar llistat de reserves actives ordenades per data/hora.
   - Implementar acció de cancel·lació (canvi d'estat a `CANCEL·LADA`) que alliberi la franja.
   - Afegir tests de cancel·lació i reutilització de la franja en `tests/test_reserves.py`.
-- [ ] **T1.5 — Maquetació base i navegació (`templates/base.html`, `static/styles.css`)** *(Ref: Esbós UniSpace)*
+- [x] **T1.5 — Maquetació base i navegació (`templates/base.html`, `static/styles.css`)** *(Ref: Esbós UniSpace)*
   - Crear barra de navegació amb pestanyes (`Espais`, `Noves Reserves`, `Estadístiques`) i formularis nets.
 
 ---

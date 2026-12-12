@@ -20,6 +20,10 @@ def create_app(db_path=None):
     def index():
         return redirect(url_for("espais"))
 
+    @app.route("/estadistiques", methods=["GET"])
+    def estadistiques():
+        return render_template("estadistiques.html")
+
     @app.route("/espais", methods=["GET", "POST"])
     def espais():
         if request.method == "POST":

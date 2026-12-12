@@ -85,7 +85,7 @@ def test_ruta_llistat_espais(client):
     resposta = client.get("/espais")
 
     assert resposta.status_code == 200
-    assert b"Cat" in resposta.data
+    assert b"Espais registrats" in resposta.data
 
 
 def test_ruta_alta_espai(client, app):

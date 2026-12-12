@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UniSpace{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="{{ url_for('espais') }}">UniSpace</a>
+            <nav class="nav" aria-label="Navegació principal">
+                {% set actiu = request.endpoint %}
+                <a class="nav__link {% if actiu == 'espais' %}nav__link--active{% endif %}"
+                   href="{{ url_for('espais') }}">Espais</a>
+                <a class="nav__link {% if actiu == 'reserves' %}nav__link--active{% endif %}"
+                   href="{{ url_for('reserves') }}">Reserves</a>
+                <a class="nav__link {% if actiu == 'nova_reserva' %}nav__link--active{% endif %}"
+                   href="{{ url_for('nova_reserva') }}">Noves Reserves</a>
+                <a class="nav__link {% if actiu == 'estadistiques' %}nav__link--active{% endif %}"
+                   href="{{ url_for('estadistiques') }}">Estadístiques</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>UniSpace · Gestió d'espais acadèmics</p>
+    </footer>
+</body>
+</html>
