@@ -2,7 +2,7 @@
 
 import os
 
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, url_for
 
 import db
 import services
@@ -52,6 +52,49 @@ def create_app(db_path=None):
             error=None,
             form={},
         )
+
+    def _form_reserva(dades=None, error=None):
+        return render_template(
+            "reserves.html",
+            espais=services.list_espais(
+                db_path=app.config["DB_PATH"], nomes_actius=True
+            ),
+            usuaris=services.list_usuaris(db_path=app.config["DB_PATH"]),
+            form=dades or {},
+            error=error,
+        )
+
+    @app.route("/reserves/nova", methods=["GET"])
+    def nova_reserva():
+        return _form_reserva()
+
+    @app.route("/reserves", methods=["POST"])
+    def crear_reserva():
+        dades = {
+            "espai_id": request.form.get("espai_id"),
+            "usuari_id": request.form.get("usuari_id"),
+            "data": request.form.get("data"),
+            "hora_inici": request.form.get("hora_inici"),
+            "hora_fi": request.form.get("hora_fi"),
+            "motiu": request.form.get("motiu"),
+        }
+        try:
+            services.create_reserva(
+                espai_id=dades["espai_id"],
+                usuari_id=dades["usuari_id"],
+                data=dades["data"],
+                hora_inici=dades["hora_inici"],
+                hora_fi=dades["hora_fi"],
+                motiu=dades["motiu"],
+                db_path=app.config["DB_PATH"],
+            )
+        except services.ConflicteHorariError as error:
+            return _form_reserva(dades, str(error)), 409
+        except services.ValidationError as error:
+            return _form_reserva(dades, str(error)), 400
+
+        flash("Reserva creada correctament.", "success")
+        return redirect(url_for("nova_reserva"))
 
     return app
 

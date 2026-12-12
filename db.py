@@ -141,3 +141,71 @@ def get_espai_by_codi(codi, db_path=None):
         return dict(fila) if fila else None
     finally:
         conn.close()
+
+
+def get_espai(espai_id, db_path=None):
+    """Retorna un espai pel seu identificador o ``None``."""
+    conn = get_connection(db_path)
+    try:
+        fila = conn.execute(
+            "SELECT * FROM espais WHERE id = ?", (espai_id,)
+        ).fetchone()
+        return dict(fila) if fila else None
+    finally:
+        conn.close()
+
+
+def get_usuaris(db_path=None):
+    """Retorna la llista d'usuaris ordenada pel nom."""
+    conn = get_connection(db_path)
+    try:
+        return [
+            dict(fila)
+            for fila in conn.execute("SELECT * FROM usuaris ORDER BY nom")
+        ]
+    finally:
+        conn.close()
+
+
+def get_usuari(usuari_id, db_path=None):
+    """Retorna un usuari pel seu identificador o ``None``."""
+    conn = get_connection(db_path)
+    try:
+        fila = conn.execute(
+            "SELECT * FROM usuaris WHERE id = ?", (usuari_id,)
+        ).fetchone()
+        return dict(fila) if fila else None
+    finally:
+        conn.close()
+
+
+def create_reserva(espai_id, usuari_id, data, hora_inici, hora_fi,
+                   motiu=None, estat="ACTIVA", db_path=None):
+    """Insereix una reserva i retorna el seu identificador."""
+    conn = get_connection(db_path)
+    try:
+        cursor = conn.execute(
+            "INSERT INTO reserves "
+            "(espai_id, usuari_id, data, hora_inici, hora_fi, motiu, estat) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (espai_id, usuari_id, data, hora_inici, hora_fi, motiu, estat),
+        )
+        conn.commit()
+        return cursor.lastrowid
+    finally:
+        conn.close()
+
+
+def get_reserves_solapades(espai_id, data, hora_inici, hora_fi, db_path=None):
+    """Retorna les reserves ACTIVES de l'espai i data que se solapen."""
+    conn = get_connection(db_path)
+    try:
+        files = conn.execute(
+            "SELECT * FROM reserves "
+            "WHERE espai_id = ? AND data = ? AND estat = 'ACTIVA' "
+            "AND hora_inici < ? AND hora_fi > ?",
+            (espai_id, data, hora_fi, hora_inici),
+        )
+        return [dict(fila) for fila in files]
+    finally:
+        conn.close()

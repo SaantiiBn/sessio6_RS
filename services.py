@@ -1,14 +1,21 @@
 """Lògica de negoci de UniSpace."""
 
 import sqlite3
+from datetime import datetime
 
 import db
 
 TIPUS_ESPAI_VALIDS = ("AULA", "LABORATORI", "SEMINARI")
+FORMAT_DATA = "%Y-%m-%d"
+FORMAT_HORA = "%H:%M"
 
 
 class ValidationError(ValueError):
     """Error de validació de dades d'entrada."""
+
+
+class ConflicteHorariError(ValidationError):
+    """La franja sol·licitada se solapa amb una reserva activa."""
 
 
 def _a_enter(valor, camp):
@@ -62,3 +69,65 @@ def create_espai(codi, nom, tipus, capacitat, te_projector=False,
 def list_espais(db_path=None, nomes_actius=False):
     """Retorna el catàleg d'espais."""
     return db.get_espais(db_path=db_path, nomes_actius=nomes_actius)
+
+
+def list_usuaris(db_path=None):
+    """Retorna la llista d'usuaris."""
+    return db.get_usuaris(db_path=db_path)
+
+
+def _validar_data(valor):
+    valor = (valor or "").strip()
+    try:
+        datetime.strptime(valor, FORMAT_DATA)
+    except (TypeError, ValueError):
+        raise ValidationError("La data ha de tenir el format YYYY-MM-DD.")
+    return valor
+
+
+def _validar_hora(valor, camp):
+    valor = (valor or "").strip()
+    try:
+        datetime.strptime(valor, FORMAT_HORA)
+    except (TypeError, ValueError):
+        raise ValidationError(f"El camp '{camp}' ha de tenir el format HH:MM.")
+    return valor
+
+
+def create_reserva(espai_id, usuari_id, data, hora_inici, hora_fi,
+                   motiu="", db_path=None):
+    """Valida i crea una reserva evitant solapaments horaris."""
+    espai_id = _a_enter(espai_id, "espai_id")
+    usuari_id = _a_enter(usuari_id, "usuari_id")
+    data = _validar_data(data)
+    hora_inici = _validar_hora(hora_inici, "hora_inici")
+    hora_fi = _validar_hora(hora_fi, "hora_fi")
+    motiu = (motiu or "").strip()
+
+    if hora_inici >= hora_fi:
+        raise ValidationError(
+            "L'hora d'inici ha de ser anterior a l'hora de fi."
+        )
+
+    if db.get_espai(espai_id, db_path=db_path) is None:
+        raise ValidationError("L'espai indicat no existeix.")
+    if db.get_usuari(usuari_id, db_path=db_path) is None:
+        raise ValidationError("L'usuari indicat no existeix.")
+
+    if db.get_reserves_solapades(
+        espai_id, data, hora_inici, hora_fi, db_path=db_path
+    ):
+        raise ConflicteHorariError(
+            "Ja existeix una reserva activa en aquesta franja horària per a "
+            "l'espai i la data indicats."
+        )
+
+    return db.create_reserva(
+        espai_id,
+        usuari_id,
+        data,
+        hora_inici,
+        hora_fi,
+        motiu=motiu,
+        db_path=db_path,
+    )

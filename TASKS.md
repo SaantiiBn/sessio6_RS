@@ -10,7 +10,7 @@
 - [x] **T1.2 — Gestió del catàleg d'espais (`services.py`, `app.py`, `templates/espais.html`)** *(Ref: RF-01, RF-02, US-01)*
   - Implementar alta i llistat d'espais validant codi únic i capacitat > 0.
   - Afegir tests unitaris i de rutes Flask en `tests/test_espais.py`.
-- [ ] **T1.3 — Creació de reserves amb detecció de solapaments (`services.py`, `app.py`)** *(Ref: RF-03, RF-04, US-02, US-03)*
+- [x] **T1.3 — Creació de reserves amb detecció de solapaments (`services.py`, `app.py`)** *(Ref: RF-03, RF-04, US-02, US-03)*
   - Validar que `hora_inici < hora_fi` i comprovar solapaments contra reserves `ACTIVA` del mateix espai i data.
   - Retornar error HTTP 409 si hi ha conflicte.
   - Afegir tests `pytest` en `tests/test_reserves.py` (reserva vàlida, solapament parcial, solapament exacte, franges contígües vàlides).
