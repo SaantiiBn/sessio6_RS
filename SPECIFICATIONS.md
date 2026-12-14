@@ -64,6 +64,42 @@ classDiagram
     Usuari "1" --> "0..*" Reserva : realitza
     Espai "1" --> "0..*" Reserva : es_reserva_en
 ```
+
+### 3.2 Model de Seqüència Opcional (`sequenceDiagram`)
+Flux de la creació d'una reserva (RF-03, RF-04, RF-08, RF-09).
+
+```mermaid
+sequenceDiagram
+    actor U as Usuari
+    participant A as app.py (Flask)
+    participant S as services.py
+    participant D as db.py (SQLite)
+
+    U->>A: POST /reserves (espai, usuari, data, hores, motiu)
+    A->>S: create_reserva(...)
+    S->>S: Validar format de dades i hora_inici < hora_fi
+    S->>S: Validar que la data no és anterior a avui (RF-08)
+    S->>D: get_espai(espai_id) i get_usuari(usuari_id)
+    D-->>S: espai i usuari (o None)
+    S->>D: get_reserves_actives_usuari_setmana(...)
+    D-->>S: reserves ACTIVES de la setmana
+    S->>S: Sumar hores i comparar amb max_hores_setmanals (RF-09)
+    S->>D: get_reserves_solapades(espai, data, hores)
+    D-->>S: reserves ACTIVES que se solapen
+
+    alt Dades invàlides, data passada, límit superat o entitat inexistent
+        S-->>A: ValidationError
+        A-->>U: Formulari amb error (HTTP 400)
+    else Hi ha solapament (RF-04)
+        S-->>A: ConflicteHorariError
+        A-->>U: Formulari amb error (HTTP 409)
+    else Reserva vàlida (RF-03)
+        S->>D: create_reserva(...) estat ACTIVA
+        D-->>S: reserva creada
+        S-->>A: reserva
+        A-->>U: Redirecció amb "Reserva creada correctament."
+    end
+```
 ---
 
 ## 4. Requisits (Patró SOPHIST)
